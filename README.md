@@ -6,6 +6,7 @@ fonte (`.d2`) e a imagem gerada (`.svg`), que os READMEs dos projetos referencia
 | Projeto | Diagrama |
 |---|---|
 | [case-cell-shop](case-cell-shop/) | [Visão geral](case-cell-shop/overview.svg) ([fonte](case-cell-shop/overview.d2)), para telas pequenas |
+| | [Visão geral horizontal](case-cell-shop/overview-wide.svg) ([fonte](case-cell-shop/overview-wide.d2)), para desktop pequeno e README |
 | | [Arquitetura detalhada](case-cell-shop/architecture.svg) ([fonte](case-cell-shop/architecture.d2)) |
 
 ## Usar
@@ -28,5 +29,9 @@ make check               # valida a sintaxe
    ![Arquitetura](https://raw.githubusercontent.com/<usuário>/diagrams/main/<projeto>/<nome>.svg)
    ```
 
-Layout: `direction: right` com o engine ELK (configurado no próprio `.d2`). Evite `grid-columns` em
-containers que recebem setas de fora: as setas passam a cruzar o diagrama em linha reta.
+Layout:
+
+- Diagrama grande: `direction: right` com o engine ELK (configurado no próprio `.d2`). Evite `grid-columns`
+  em containers que recebem setas de fora: as setas passam a cruzar o diagrama em linha reta.
+- Diagrama pequeno com posição fixa: `grid-rows` e `grid-columns` juntos preenchem a grade linha a linha;
+  um nó vazio com `style.opacity: 0` deixa uma célula em branco (ver `case-cell-shop/overview-wide.d2`).
