@@ -108,11 +108,12 @@ worker: "Worker\nfatura sem travar a compra" {
   icon: ../assets/icons/gear.svg
 }
 
+# Numbers follow one purchase end to end; the storefront read (API -> cache) is a separate request, so it has none.
 client -> api: "1 · compra" {class: buy}
-api -> cache: "2 · mostra a vitrine" {class: buy}
-api -> erp: "3 · confere o preço" {class: slow}
-api -> db: "4 · reserva o estoque\ne grava o pedido" {class: buy}
-db -> queue: "5 · avisa" {class: later}
-queue -> worker: "6 · entrega,\ncom retry" {class: later}
-worker -> erp: "7 · emite a nota" {class: slow}
-worker -> db: "8 · atualiza\no status" {class: later}
+api -> cache: "vitrine:\ncatálogo em cache" {class: buy}
+api -> erp: "2 · confere o preço" {class: slow}
+api -> db: "3 · reserva o estoque\ne grava o pedido" {class: buy}
+db -> queue: "4 · avisa" {class: later}
+queue -> worker: "5 · entrega,\ncom retry" {class: later}
+worker -> erp: "6 · emite a nota" {class: slow}
+worker -> db: "7 · atualiza\no status" {class: later}
