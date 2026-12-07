@@ -8,7 +8,7 @@ vars: {
 
 grid-rows: 3
 grid-columns: 3
-horizontal-gap: 210
+horizontal-gap: 260
 vertical-gap: 120
 
 classes: {
@@ -63,7 +63,6 @@ classes: {
   red: {
     style.fill: "#FDEEEE"
     style.stroke: "#E0655A"
-    style.stroke-dash: 4
   }
   buy: {
     style: {
@@ -174,7 +173,7 @@ erp: {
     class: stack
     logo: {
       class: logo
-      icon: ../assets/icons/mysql.svg
+      icon: ../assets/icons/server.svg
     }
     caption: "ERP legado\ndono do preço e da nota" {class: caption}
   }
@@ -186,19 +185,23 @@ worker: {
     class: stack
     logo: {
       class: logo
-      icon: ../assets/icons/gear.svg
+      icon: ../assets/icons/nodejs.svg
     }
     caption: "Worker\nfatura sem travar a compra" {class: caption}
   }
 }
 
 # Numbers follow one purchase end to end; the storefront read (API -> cache) is a separate request, so it has none.
+# Every arrow points from the component that acts to the one it calls. Dashed means "after the response".
 client -> api: "1 · compra" {class: buy}
 api -> cache: "vitrine:\ncatálogo em cache" {class: buy}
 api -> erp: "2 · confere o preço" {class: slow}
 api -> db: "3 · reserva o estoque\ne grava o pedido" {class: buy}
-db -> relay: "4 · lê o outbox" {class: later}
+relay -> db: "4 · lê o outbox" {class: later}
 relay -> queue: "5 · publica" {class: later}
 queue -> worker: "6 · entrega,\ncom retry" {class: later}
-worker -> erp: "7 · emite a nota" {class: slow}
+worker -> erp: "7 · emite a nota" {
+  class: slow
+  style.stroke-dash: 5
+}
 worker -> db: "8 · atualiza\no status" {class: later}
