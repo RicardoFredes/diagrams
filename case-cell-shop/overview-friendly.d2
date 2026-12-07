@@ -126,7 +126,7 @@ relay: {
       class: logo
       icon: ../assets/icons/sync.svg
     }
-    caption: "Relay do outbox\nroda no worker" {class: caption}
+    caption: "Relay do outbox\njob do worker" {class: caption}
   }
 }
 
@@ -142,7 +142,17 @@ api: {
   }
 }
 
-gap1: "" {style.opacity: 0}
+reconcile: {
+  class: [card; amber]
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/check.svg
+    }
+    caption: "Reconciliação\njob do worker" {class: caption}
+  }
+}
 queue: {
   class: [card; amber]
   stack: {
@@ -185,9 +195,9 @@ worker: {
     class: stack
     logo: {
       class: logo
-      icon: ../assets/icons/nodejs.svg
+      icon: ../assets/icons/invoice.svg
     }
-    caption: "Worker\nfatura sem travar a compra" {class: caption}
+    caption: "Faturamento\njob do worker" {class: caption}
   }
 }
 
@@ -205,3 +215,10 @@ worker -> erp: "7 · emite a nota" {
   style.stroke-dash: 5
 }
 worker -> db: "8 · atualiza\no status" {class: later}
+
+# Recovery path, outside the numbered purchase: runs on a timer for orders whose invoice outcome is unknown.
+reconcile -> db: "busca pedidos\nincertos" {class: later}
+reconcile -> erp: "confere a nota\nantes de refaturar" {
+  class: slow
+  style.stroke-dash: 5
+}

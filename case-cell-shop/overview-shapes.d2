@@ -263,7 +263,7 @@ relay: {
         width: 56
         height: 56
       }
-      caption: "Relay do outbox\nroda no worker" {
+      caption: "Relay do outbox\njob do worker" {
         class: caption
         width: 200
         height: 56
@@ -356,10 +356,67 @@ api: {
   }
 }
 
-gap1: {
-  class: pad
-  width: 284
-  height: 283
+reconcile: {
+  class: cell
+  p1: {
+    class: pad
+    width: 21
+    height: 58
+  }
+  p2: {
+    class: pad
+    width: 242
+    height: 58
+  }
+  p3: {
+    class: pad
+    width: 21
+    height: 58
+  }
+  p4: {
+    class: pad
+    width: 21
+    height: 166
+  }
+  n: {
+    class: [shape; amber]
+    style.border-radius: 18
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/check.svg
+        width: 56
+        height: 56
+      }
+      caption: "Reconciliação\njob do worker" {
+        class: caption
+        width: 200
+        height: 56
+        style.font-size: 22
+      }
+    }
+  }
+  p5: {
+    class: pad
+    width: 21
+    height: 166
+  }
+  p6: {
+    class: pad
+    width: 21
+    height: 58
+  }
+  p7: {
+    class: pad
+    width: 242
+    height: 58
+  }
+  p8: {
+    class: pad
+    width: 21
+    height: 58
+  }
 }
 
 queue: {
@@ -556,22 +613,22 @@ worker: {
   p1: {
     class: pad
     width: 1
-    height: 27
+    height: 43
   }
   p2: {
     class: pad
     width: 282
-    height: 27
+    height: 43
   }
   p3: {
     class: pad
     width: 1
-    height: 27
+    height: 43
   }
   p4: {
     class: pad
     width: 1
-    height: 229
+    height: 196
   }
   n: {
     class: [shape; amber]
@@ -580,14 +637,14 @@ worker: {
       class: stack
       logo: {
         class: logo
-        icon: ../assets/icons/nodejs.svg
+        icon: ../assets/icons/invoice.svg
         width: 76
         height: 76
       }
-      caption: "Worker\nfaturamento e\nreconciliação" {
+      caption: "Faturamento\njob do worker" {
         class: caption
         width: 240
-        height: 99
+        height: 66
         style.font-size: 26
       }
     }
@@ -595,22 +652,22 @@ worker: {
   p5: {
     class: pad
     width: 1
-    height: 229
+    height: 196
   }
   p6: {
     class: pad
     width: 1
-    height: 27
+    height: 43
   }
   p7: {
     class: pad
     width: 282
-    height: 27
+    height: 43
   }
   p8: {
     class: pad
     width: 1
-    height: 27
+    height: 43
   }
 }
 
@@ -628,3 +685,10 @@ worker.n -> erp.n: "7 · emite a nota" {
   style.stroke-dash: 5
 }
 worker.n -> db.n: "8 · atualiza\no status" {class: later}
+
+# Recovery path, outside the numbered purchase: runs on a timer for orders whose invoice outcome is unknown.
+reconcile.n -> db.n: "busca pedidos\nincertos" {class: later}
+reconcile.n -> erp.n: "confere a nota\nantes de refaturar" {
+  class: slow
+  style.stroke-dash: 5
+}
