@@ -8,7 +8,8 @@ SVGS := $(SOURCES:.d2=.svg)
 
 all: $(SVGS) ## Gera o SVG de todo .d2 que mudou
 
-%.svg: %.d2
+# Every source is a prerequisite because a .d2 can import another one (...@file).
+%.svg: %.d2 $(SOURCES)
 	$(D2) $< $@
 
 png: $(SVGS) ## Gera também um PNG de cada SVG (precisa do rsvg-convert: brew install librsvg)
