@@ -12,10 +12,37 @@ horizontal-gap: 170
 vertical-gap: 90
 
 classes: {
+  # A shape holds a borderless one-column grid with an icon and a caption, like the cards of
+  # overview-friendly.d2: `grid-gap` of the shape is the padding around them and `vertical-gap` of the
+  # stack is the distance between icon and caption. Important components get a bigger icon and font.
+  shape: {
+    label: ""
+    grid-columns: 1
+    grid-gap: 20
+    style.stroke-width: 2
+  }
+  stack: {
+    label: ""
+    grid-columns: 1
+    vertical-gap: 4
+    horizontal-gap: 0
+    style: {
+      fill: transparent
+      stroke: transparent
+    }
+  }
+  logo: {
+    label: ""
+    shape: image
+  }
+  caption: {
+    style: {
+      fill: transparent
+      stroke: transparent
+    }
+  }
   # Every grid cell is an invisible 3x3 grid of the same total size, with the shape in the middle and
-  # spacers around it. The outer grid then has nothing to stretch, so each shape keeps its proportions,
-  # stays centered in its cell, and has a size that follows its weight in the architecture.
-  # D2 adds 60 px to the height of a shape that holds an icon and a label; the spacers account for it.
+  # spacers around it, so the outer grid never stretches a shape and each one stays centered.
   cell: {
     label: ""
     grid-rows: 3
@@ -29,14 +56,6 @@ classes: {
   pad: {
     label: ""
     style.opacity: 0
-  }
-  node: {
-    icon.near: top-center
-    label.near: bottom-center
-    style: {
-      font-size: 24
-      stroke-width: 2
-    }
   }
   blue: {
     style.fill: "#EAF2FF"
@@ -89,50 +108,62 @@ client: {
   class: cell
   p1: {
     class: pad
-    width: 55
-    height: 57
+    width: 46
+    height: 59
   }
   p2: {
     class: pad
-    width: 230
-    height: 57
+    width: 242
+    height: 59
   }
   p3: {
     class: pad
-    width: 55
-    height: 57
+    width: 46
+    height: 59
   }
   p4: {
     class: pad
-    width: 55
-    height: 150
+    width: 46
+    height: 166
   }
-  n: "Cliente\nnavega e compra" {
-    class: [node; blue]
-    width: 230
-    height: 90
-    icon: ../assets/icons/user.svg
+  n: {
+    class: [shape; blue]
     style.border-radius: 18
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/user.svg
+        width: 56
+        height: 56
+      }
+      caption: "Cliente\nnavega e compra" {
+        class: caption
+        width: 200
+        height: 56
+        style.font-size: 22
+      }
+    }
   }
   p5: {
     class: pad
-    width: 55
-    height: 150
+    width: 46
+    height: 166
   }
   p6: {
     class: pad
-    width: 55
-    height: 57
+    width: 46
+    height: 59
   }
   p7: {
     class: pad
-    width: 230
-    height: 57
+    width: 242
+    height: 59
   }
   p8: {
     class: pad
-    width: 55
-    height: 57
+    width: 46
+    height: 59
   }
 }
 
@@ -140,49 +171,62 @@ db: {
   class: cell
   p1: {
     class: pad
-    width: 45
+    width: 46
     height: 2
   }
   p2: {
     class: pad
-    width: 250
+    width: 242
     height: 2
   }
   p3: {
     class: pad
-    width: 45
+    width: 46
     height: 2
   }
   p4: {
     class: pad
-    width: 45
-    height: 260
+    width: 46
+    height: 281
   }
-  n: "PostgreSQL\nestoque, pedidos\noutbox e DLQ" {
-    class: [node; green]
+  n: {
+    class: [shape; green]
+    grid-gap: 10
     shape: cylinder
-    width: 250
-    height: 200
-    icon: ../assets/icons/postgresql.svg
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/postgresql.svg
+        width: 76
+        height: 76
+      }
+      caption: "PostgreSQL\nestoque, pedidos\noutbox e DLQ" {
+        class: caption
+        width: 220
+        height: 99
+        style.font-size: 26
+      }
+    }
   }
   p5: {
     class: pad
-    width: 45
-    height: 260
+    width: 46
+    height: 281
   }
   p6: {
     class: pad
-    width: 45
+    width: 46
     height: 2
   }
   p7: {
     class: pad
-    width: 250
+    width: 242
     height: 2
   }
   p8: {
     class: pad
-    width: 45
+    width: 46
     height: 2
   }
 }
@@ -191,50 +235,62 @@ queue: {
   class: cell
   p1: {
     class: pad
-    width: 45
-    height: 57
+    width: 35
+    height: 59
   }
   p2: {
     class: pad
-    width: 250
-    height: 57
+    width: 264
+    height: 59
   }
   p3: {
     class: pad
-    width: 45
-    height: 57
+    width: 35
+    height: 59
   }
   p4: {
     class: pad
-    width: 45
-    height: 150
+    width: 35
+    height: 166
   }
-  n: "RabbitMQ\nfila" {
-    class: [node; amber]
+  n: {
+    class: [shape; amber]
     shape: queue
-    width: 250
-    height: 90
-    icon: ../assets/icons/rabbitmq.svg
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/rabbitmq.svg
+        width: 56
+        height: 56
+      }
+      caption: "RabbitMQ\nfila" {
+        class: caption
+        width: 150
+        height: 56
+        style.font-size: 22
+      }
+    }
   }
   p5: {
     class: pad
-    width: 45
-    height: 150
+    width: 35
+    height: 166
   }
   p6: {
     class: pad
-    width: 45
-    height: 57
+    width: 35
+    height: 59
   }
   p7: {
     class: pad
-    width: 250
-    height: 57
+    width: 264
+    height: 59
   }
   p8: {
     class: pad
-    width: 45
-    height: 57
+    width: 35
+    height: 59
   }
 }
 
@@ -242,113 +298,137 @@ api: {
   class: cell
   p1: {
     class: pad
-    width: 10
-    height: 34
+    width: 26
+    height: 28
   }
   p2: {
     class: pad
-    width: 320
-    height: 34
+    width: 282
+    height: 28
   }
   p3: {
     class: pad
-    width: 10
-    height: 34
+    width: 26
+    height: 28
   }
   p4: {
     class: pad
-    width: 10
-    height: 196
+    width: 26
+    height: 229
   }
-  n: "API\nvitrine, checkout\ne status" {
-    class: [node; blue]
-    width: 320
-    height: 136
-    icon: ../assets/icons/nodejs.svg
+  n: {
+    class: [shape; blue]
     style.border-radius: 18
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/nodejs.svg
+        width: 76
+        height: 76
+      }
+      caption: "API\nvitrine, checkout\ne status" {
+        class: caption
+        width: 240
+        height: 99
+        style.font-size: 26
+      }
+    }
   }
   p5: {
     class: pad
-    width: 10
-    height: 196
+    width: 26
+    height: 229
   }
   p6: {
     class: pad
-    width: 10
-    height: 34
+    width: 26
+    height: 28
   }
   p7: {
     class: pad
-    width: 320
-    height: 34
+    width: 282
+    height: 28
   }
   p8: {
     class: pad
-    width: 10
-    height: 34
+    width: 26
+    height: 28
   }
 }
 
 gap1: {
   class: pad
-  width: 340
-  height: 264
+  width: 334
+  height: 285
 }
 
 gap2: {
   class: pad
-  width: 340
-  height: 264
+  width: 334
+  height: 285
 }
 
 cache: {
   class: cell
   p1: {
     class: pad
-    width: 45
-    height: 57
+    width: 31
+    height: 59
   }
   p2: {
     class: pad
-    width: 250
-    height: 57
+    width: 272
+    height: 59
   }
   p3: {
     class: pad
-    width: 45
-    height: 57
+    width: 31
+    height: 59
   }
   p4: {
     class: pad
-    width: 45
-    height: 150
+    width: 31
+    height: 166
   }
-  n: "Redis\ncache da vitrine" {
-    class: [node; green]
+  n: {
+    class: [shape; green]
     shape: stored-data
-    width: 250
-    height: 90
-    icon: ../assets/icons/redis.svg
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/redis.svg
+        width: 56
+        height: 56
+      }
+      caption: "Redis\ncache da vitrine" {
+        class: caption
+        width: 200
+        height: 56
+        style.font-size: 22
+      }
+    }
   }
   p5: {
     class: pad
-    width: 45
-    height: 150
+    width: 31
+    height: 166
   }
   p6: {
     class: pad
-    width: 45
-    height: 57
+    width: 31
+    height: 59
   }
   p7: {
     class: pad
-    width: 250
-    height: 57
+    width: 272
+    height: 59
   }
   p8: {
     class: pad
-    width: 45
-    height: 57
+    width: 31
+    height: 59
   }
 }
 
@@ -356,50 +436,62 @@ erp: {
   class: cell
   p1: {
     class: pad
-    width: 5
-    height: 12
+    width: 26
+    height: 28
   }
   p2: {
     class: pad
-    width: 330
-    height: 12
+    width: 282
+    height: 28
   }
   p3: {
     class: pad
-    width: 5
-    height: 12
+    width: 26
+    height: 28
   }
   p4: {
     class: pad
-    width: 5
-    height: 240
+    width: 26
+    height: 229
   }
-  n: "ERP legado\npreço e nota fiscal" {
-    class: [node; red]
-    shape: cloud
-    width: 330
-    height: 180
-    icon: ../assets/icons/mysql.svg
+  n: {
+    class: [shape; red]
+    style.border-radius: 18
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/mysql.svg
+        width: 76
+        height: 76
+      }
+      caption: "ERP legado\ndono do preço\ne da nota" {
+        class: caption
+        width: 240
+        height: 99
+        style.font-size: 26
+      }
+    }
   }
   p5: {
     class: pad
-    width: 5
-    height: 240
+    width: 26
+    height: 229
   }
   p6: {
     class: pad
-    width: 5
-    height: 12
+    width: 26
+    height: 28
   }
   p7: {
     class: pad
-    width: 330
-    height: 12
+    width: 282
+    height: 28
   }
   p8: {
     class: pad
-    width: 5
-    height: 12
+    width: 26
+    height: 28
   }
 }
 
@@ -407,50 +499,63 @@ worker: {
   class: cell
   p1: {
     class: pad
-    width: 5
-    height: 17
+    width: 1
+    height: 1
   }
   p2: {
     class: pad
-    width: 330
-    height: 17
+    width: 332
+    height: 1
   }
   p3: {
     class: pad
-    width: 5
-    height: 17
+    width: 1
+    height: 1
   }
   p4: {
     class: pad
-    width: 5
-    height: 230
+    width: 1
+    height: 283
   }
-  n: "Worker\nfaturamento e\nreconciliação" {
-    class: [node; amber]
+  n: {
+    class: [shape; amber]
+    grid-gap: 0
     shape: hexagon
-    width: 330
-    height: 170
-    icon: ../assets/icons/gear.svg
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/gear.svg
+        width: 76
+        height: 76
+      }
+      caption: "Worker\nfaturamento e\nreconciliação" {
+        class: caption
+        width: 220
+        height: 99
+        style.font-size: 26
+      }
+    }
   }
   p5: {
     class: pad
-    width: 5
-    height: 230
+    width: 1
+    height: 283
   }
   p6: {
     class: pad
-    width: 5
-    height: 17
+    width: 1
+    height: 1
   }
   p7: {
     class: pad
-    width: 330
-    height: 17
+    width: 332
+    height: 1
   }
   p8: {
     class: pad
-    width: 5
-    height: 17
+    width: 1
+    height: 1
   }
 }
 
