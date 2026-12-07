@@ -119,15 +119,15 @@ db: {
   }
 }
 
-queue: {
+relay: {
   class: [card; amber]
   stack: {
     class: stack
     logo: {
       class: logo
-      icon: ../assets/icons/rabbitmq.svg
+      icon: ../assets/icons/sync.svg
     }
-    caption: "RabbitMQ\nfila de faturamento" {class: caption}
+    caption: "Relay do outbox\nroda no worker" {class: caption}
   }
 }
 
@@ -144,7 +144,17 @@ api: {
 }
 
 gap1: "" {style.opacity: 0}
-gap2: "" {style.opacity: 0}
+queue: {
+  class: [card; amber]
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/rabbitmq.svg
+    }
+    caption: "RabbitMQ\nfila de faturamento" {class: caption}
+  }
+}
 
 cache: {
   class: [card; green]
@@ -187,7 +197,8 @@ client -> api: "1 · compra" {class: buy}
 api -> cache: "vitrine:\ncatálogo em cache" {class: buy}
 api -> erp: "2 · confere o preço" {class: slow}
 api -> db: "3 · reserva o estoque\ne grava o pedido" {class: buy}
-db -> queue: "4 · avisa" {class: later}
-queue -> worker: "5 · entrega,\ncom retry" {class: later}
-worker -> erp: "6 · emite a nota" {class: slow}
-worker -> db: "7 · atualiza\no status" {class: later}
+db -> relay: "4 · lê o outbox" {class: later}
+relay -> queue: "5 · publica" {class: later}
+queue -> worker: "6 · entrega,\ncom retry" {class: later}
+worker -> erp: "7 · emite a nota" {class: slow}
+worker -> db: "8 · atualiza\no status" {class: later}

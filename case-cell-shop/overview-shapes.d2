@@ -231,42 +231,42 @@ db: {
   }
 }
 
-queue: {
+relay: {
   class: cell
   p1: {
     class: pad
-    width: 35
+    width: 46
     height: 59
   }
   p2: {
     class: pad
-    width: 264
+    width: 242
     height: 59
   }
   p3: {
     class: pad
-    width: 35
+    width: 46
     height: 59
   }
   p4: {
     class: pad
-    width: 35
+    width: 46
     height: 166
   }
   n: {
     class: [shape; amber]
-    shape: queue
+    style.border-radius: 18
     stack: {
       class: stack
       logo: {
         class: logo
-        icon: ../assets/icons/rabbitmq.svg
+        icon: ../assets/icons/sync.svg
         width: 56
         height: 56
       }
-      caption: "RabbitMQ\nfila" {
+      caption: "Relay do outbox\nroda no worker" {
         class: caption
-        width: 150
+        width: 200
         height: 56
         style.font-size: 22
       }
@@ -274,22 +274,22 @@ queue: {
   }
   p5: {
     class: pad
-    width: 35
+    width: 46
     height: 166
   }
   p6: {
     class: pad
-    width: 35
+    width: 46
     height: 59
   }
   p7: {
     class: pad
-    width: 264
+    width: 242
     height: 59
   }
   p8: {
     class: pad
-    width: 35
+    width: 46
     height: 59
   }
 }
@@ -363,10 +363,67 @@ gap1: {
   height: 285
 }
 
-gap2: {
-  class: pad
-  width: 334
-  height: 285
+queue: {
+  class: cell
+  p1: {
+    class: pad
+    width: 35
+    height: 59
+  }
+  p2: {
+    class: pad
+    width: 264
+    height: 59
+  }
+  p3: {
+    class: pad
+    width: 35
+    height: 59
+  }
+  p4: {
+    class: pad
+    width: 35
+    height: 166
+  }
+  n: {
+    class: [shape; amber]
+    shape: queue
+    stack: {
+      class: stack
+      logo: {
+        class: logo
+        icon: ../assets/icons/rabbitmq.svg
+        width: 56
+        height: 56
+      }
+      caption: "RabbitMQ\nfila" {
+        class: caption
+        width: 150
+        height: 56
+        style.font-size: 22
+      }
+    }
+  }
+  p5: {
+    class: pad
+    width: 35
+    height: 166
+  }
+  p6: {
+    class: pad
+    width: 35
+    height: 59
+  }
+  p7: {
+    class: pad
+    width: 264
+    height: 59
+  }
+  p8: {
+    class: pad
+    width: 35
+    height: 59
+  }
 }
 
 cache: {
@@ -564,7 +621,8 @@ client.n -> api.n: "1 · compra" {class: buy}
 api.n -> cache.n: "vitrine:\ncatálogo em cache" {class: buy}
 api.n -> erp.n: "2 · confere o preço" {class: slow}
 api.n -> db.n: "3 · reserva o estoque\ne grava o pedido" {class: buy}
-db.n -> queue.n: "4 · avisa" {class: later}
-queue.n -> worker.n: "5 · entrega,\ncom retry" {class: later}
-worker.n -> erp.n: "6 · emite a nota" {class: slow}
-worker.n -> db.n: "7 · atualiza\no status" {class: later}
+db.n -> relay.n: "4 · lê o outbox" {class: later}
+relay.n -> queue.n: "5 · publica" {class: later}
+queue.n -> worker.n: "6 · entrega,\ncom retry" {class: later}
+worker.n -> erp.n: "7 · emite a nota" {class: slow}
+worker.n -> db.n: "8 · atualiza\no status" {class: later}
