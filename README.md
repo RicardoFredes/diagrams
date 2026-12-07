@@ -7,7 +7,7 @@ fonte (`.d2`) e a imagem gerada (`.svg`), que os READMEs dos projetos referencia
 |---|---|
 | [case-cell-shop](case-cell-shop/) | [Visão geral](case-cell-shop/overview.svg) ([fonte](case-cell-shop/overview.d2)), para telas pequenas |
 | | [Visão geral horizontal](case-cell-shop/overview-wide.svg) ([fonte](case-cell-shop/overview-wide.d2)), para desktop pequeno e README |
-| | [Visão geral amigável](case-cell-shop/overview-friendly.svg) ([fonte](case-cell-shop/overview-friendly.d2)): ícones e passos numerados; também em [sketch](case-cell-shop/overview-friendly-sketch.svg) |
+| | [Visão geral amigável](case-cell-shop/overview-friendly.svg) ([fonte](case-cell-shop/overview-friendly.d2)): ícones e passos numerados |
 | | [Arquitetura detalhada](case-cell-shop/architecture.svg) ([fonte](case-cell-shop/architecture.d2)) |
 
 ## Usar
