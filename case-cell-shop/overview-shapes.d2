@@ -1,0 +1,130 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+    pad: 28
+  }
+}
+
+grid-rows: 3
+grid-columns: 3
+horizontal-gap: 210
+vertical-gap: 120
+
+classes: {
+  # Each component keeps its own shape; the size is fixed so the grid stays regular.
+  card: {
+    width: 340
+    height: 210
+    icon.near: center-center
+    label.near: bottom-center
+    style: {
+      font-size: 24
+      stroke-width: 2
+    }
+  }
+  blue: {
+    style.fill: "#EAF2FF"
+    style.stroke: "#4C8DF6"
+  }
+  amber: {
+    style.fill: "#FFF4E3"
+    style.stroke: "#F0A23B"
+  }
+  green: {
+    style.fill: "#E9F8EF"
+    style.stroke: "#34A46B"
+  }
+  red: {
+    style.fill: "#FDEEEE"
+    style.stroke: "#E0655A"
+    style.stroke-dash: 4
+  }
+  buy: {
+    style: {
+      stroke: "#4C8DF6"
+      stroke-width: 4
+      font-size: 22
+      font-color: "#1F4FA8"
+      bold: true
+    }
+  }
+  later: {
+    style: {
+      stroke: "#F0A23B"
+      stroke-width: 4
+      stroke-dash: 5
+      font-size: 22
+      font-color: "#9A5B0B"
+      bold: true
+    }
+  }
+  slow: {
+    style: {
+      stroke: "#E0655A"
+      stroke-width: 4
+      font-size: 22
+      font-color: "#A8332A"
+      bold: true
+    }
+  }
+}
+
+client: "Cliente\nnavega e compra" {
+  class: [card; blue]
+  shape: person
+  width: 150
+  height: 150
+}
+
+db: "PostgreSQL\nestoque e pedidos" {
+  class: [card; green]
+  shape: cylinder
+  icon.near: top-center
+  icon: ../assets/icons/postgresql.svg
+}
+
+queue: "RabbitMQ\nfila de faturamento" {
+  class: [card; amber]
+  shape: queue
+  icon: ../assets/icons/rabbitmq.svg
+}
+
+api: "API\nvitrine, checkout e status" {
+  class: [card; blue]
+  style.border-radius: 18
+  icon: ../assets/icons/nodejs.svg
+}
+
+gap1: "" {style.opacity: 0}
+gap2: "" {style.opacity: 0}
+
+cache: "Redis\nvitrine sempre rápida" {
+  class: [card; green]
+  shape: stored-data
+  icon: ../assets/icons/redis.svg
+}
+
+erp: "ERP legado\ndono do preço e da nota" {
+  class: [card; red]
+  shape: cloud
+  icon.near: top-center
+  icon: ../assets/icons/mysql.svg
+}
+
+worker: "Worker\nfatura sem travar a compra" {
+  class: [card; amber]
+  shape: hexagon
+  icon.near: top-center
+  icon: ../assets/icons/gear.svg
+}
+
+# Numbers follow one purchase end to end; the storefront read (API -> cache) is a separate request, so it has none.
+client -> api: "1 · compra" {class: buy}
+api -> cache: "vitrine:\ncatálogo em cache" {class: buy}
+api -> erp: "2 · confere o preço" {class: slow}
+api -> db: "3 · reserva o estoque\ne grava o pedido" {class: buy}
+db -> queue: "4 · avisa" {class: later}
+queue -> worker: "5 · entrega,\ncom retry" {class: later}
+worker -> erp: "6 · emite a nota" {class: slow}
+worker -> db: "7 · atualiza\no status" {class: later}
