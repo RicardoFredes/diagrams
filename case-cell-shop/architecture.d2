@@ -1,0 +1,297 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+    pad: 32
+  }
+}
+
+direction: right
+
+title: "CaseCellShop · arquitetura" {
+  near: top-center
+  shape: text
+  style.font-size: 40
+  style.bold: true
+}
+
+classes: {
+  actor: {
+    shape: person
+    style.fill: "#E8EEF9"
+    style.stroke: "#34495E"
+  }
+  process: {
+    style: {
+      fill: "#F4F8FF"
+      stroke: "#2F6FDE"
+      stroke-width: 2
+      border-radius: 10
+      font-size: 22
+      bold: true
+    }
+  }
+  layer: {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#8FA3BF"
+      border-radius: 8
+      font-size: 18
+    }
+  }
+  route: {
+    style: {
+      fill: "#E3EEFF"
+      stroke: "#2F6FDE"
+      border-radius: 6
+    }
+  }
+  usecase: {
+    style: {
+      fill: "#E9F7EF"
+      stroke: "#1E8E5A"
+      border-radius: 6
+    }
+  }
+  repo: {
+    style: {
+      fill: "#F3ECFB"
+      stroke: "#7B4BC4"
+      border-radius: 6
+    }
+  }
+  job: {
+    style: {
+      fill: "#FFF1E0"
+      stroke: "#D9822B"
+      border-radius: 6
+    }
+  }
+  infra: {
+    style: {
+      fill: "#FBFBFD"
+      stroke: "#5B6B82"
+      stroke-width: 2
+      border-radius: 10
+      font-size: 20
+      bold: true
+    }
+  }
+  table: {
+    shape: cylinder
+    style.fill: "#FFF8E1"
+    style.stroke: "#B7860B"
+  }
+  mq: {
+    shape: queue
+    style.fill: "#FDEBF3"
+    style.stroke: "#C2407A"
+  }
+  external: {
+    style: {
+      fill: "#FDECEC"
+      stroke: "#C0392B"
+      stroke-dash: 4
+      border-radius: 6
+    }
+  }
+  note: {
+    shape: text
+    style.font-size: 14
+    style.italic: true
+  }
+  # Edges
+  sync: {
+    style.stroke: "#2F6FDE"
+    style.stroke-width: 2
+  }
+  tx: {
+    style.stroke: "#7B4BC4"
+    style.stroke-width: 2
+  }
+  async: {
+    style.stroke: "#D9822B"
+    style.stroke-width: 2
+    style.stroke-dash: 4
+  }
+  erpcall: {
+    style.stroke: "#C0392B"
+    style.stroke-width: 2
+  }
+  telemetry: {
+    style.stroke: "#8A94A6"
+    style.stroke-dash: 2
+  }
+}
+
+# ---------------------------------------------------------------- actors
+
+client: "Cliente\n(front da loja)" {class: actor}
+operator: "Operação / dev" {class: actor}
+
+# ---------------------------------------------------------------- API process
+
+api: "Processo API · src/server.ts · :3000" {
+  class: process
+
+  http: "http/ · Hono + zod-openapi\nrota fina · Problem Details (RFC 9457)" {
+    class: layer
+
+    middlewares: "middlewares: telemetry → cors →\nrequestContext → requestLogger → errorHandler" {
+      class: route
+    }
+    products: "GET /products\nheaders Age · Cache-Status · Server-Timing" {class: route}
+    checkout: "POST /checkout\nIdempotency-Key obrigatória → 202 + Location" {class: route}
+    status: "GET /orders/{orderId}/status\nRetry-After enquanto o status não é final" {class: route}
+    devtools: "/devtools/* (só fora de produção)\nfalhas do ERP · held calls · DLQ · pedidos parados" {
+      class: route
+    }
+    platform: "/health · /ready · /metrics · /docs · /openapi.json" {class: route}
+  }
+
+  usecases: "use-cases/ · a regra\nsem Hono nem Drizzle (lint)" {
+    class: layer
+
+    list: "ListProductsUseCase\nstale-while-revalidate · single-flight\nfallback stale-if-error · backoff do refresh" {
+      class: usecase
+    }
+    place: "PlaceOrderUseCase\npreço confirmado na fonte\nreserva + pedido + evento numa transação" {
+      class: usecase
+    }
+    get: "GetOrderStatusUseCase" {class: usecase}
+    ops: "operations · orderOps\nDLQ: listar, reprocessar, descartar\npedidos parados: restart, resolve" {
+      class: usecase
+    }
+  }
+
+  repos: "repositories/ · Drizzle ORM" {
+    class: layer
+
+    stock: "DrizzleStockRepository\n(módulo inventory)" {class: repo}
+    orders: "DrizzleOrderRepository\n(módulo orders)" {class: repo}
+    deadletters: "DrizzleDeadLetterAdminRepository\n(módulo operations)" {class: repo}
+  }
+
+  http.products -> usecases.list: {class: sync}
+  http.checkout -> usecases.place: {class: sync}
+  http.status -> usecases.get: {class: sync}
+  http.devtools -> usecases.ops: {class: sync}
+
+  usecases.list -> repos.stock: "disponibilidade\n(nunca vem do cache)" {class: sync}
+  usecases.place -> repos.orders: "1 transação" {class: tx}
+  usecases.get -> repos.orders: {class: sync}
+  usecases.ops -> repos.deadletters: {class: sync}
+}
+
+# ---------------------------------------------------------------- worker
+
+worker: "Worker · src/worker.ts · :3002\n(fila em memória: roda no processo da API)" {
+  class: process
+
+  relay: "OutboxRelay\npoll 500 ms · batch 50\nFOR UPDATE SKIP LOCKED · at-least-once" {class: job}
+  delivery: "DeliveryProcessor\nretry com backoff exponencial + full jitter\nattempts esgotados → DLQ" {class: job}
+  consumer: "HandleOrderPlacedUseCase\nconsumer idempotente (só pedido PENDING)\nclaim commitado antes de chamar o ERP" {
+    class: job
+  }
+  reconcile: "ReconcileOrdersUseCase\nPeriodicTask a cada 10 s · janela de 30 s\nconsulta a nota antes de faturar de novo" {
+    class: job
+  }
+
+  delivery -> consumer: "handler" {class: async}
+}
+
+# ---------------------------------------------------------------- infrastructure
+
+cache: "Cache da vitrine (contrato Cache)\nMemoryCache (lru-cache) | RedisCache\numa entry por page + limit" {
+  class: infra
+  shape: stored-data
+}
+
+queue: "Queue (contrato)\nMemoryQueue (fastq) | RabbitQueue" {
+  class: infra
+
+  main: "case-cell-shop.worker\nquorum queue · ack só com o desfecho seguro\ndelivery limit → parking queue" {class: mq}
+  retry: "wait queues retry.<n>\numa por attempt · TTL = backoff" {class: mq}
+
+  retry -> main: "TTL expirou" {class: async}
+}
+
+db: "PostgreSQL da loja\n(PGlite no dev e nos testes)" {
+  class: infra
+
+  stock: "product_stock\ncheck (available >= 0)" {class: table}
+  orders: "orders + order_items\nidempotency_key unique\nstatus · invoicing_started_at" {class: table}
+  outbox: "outbox_events\norder.placed · published_at" {class: table}
+  dlq: "dead_letter_messages\nDLQ: payload, attempts, motivo" {class: table}
+}
+
+erp: "ErpService (contrato) · todo I/O com timeout\n\nObservedErpService: métrica + span por chamada\n↓\nUnstableErpService: falhas simuladas (fora de produção)\n↓\nFakeErpService: catálogo, preço e notas em memória\n↓ (o cliente real entra aqui)\nERP monolítico legado · MySQL somente leitura\nnão deduplica nota · simulado no desafio" {
+  class: infra
+  style.bold: false
+  style.stroke: "#C0392B"
+  style.fill: "#FFF7F6"
+}
+
+observability: "Observabilidade\n\nOpenTelemetry SDK + pino: logs JSON com event,\nrequestId, correlationId e orderId\n↓ OTLP · scrape /metrics · stdout\nOTel Collector → Prometheus · Loki · Tempo\n↓\nGrafana: dashboard CaseCellShop + 8 alertas" {
+  class: infra
+  style.bold: false
+}
+
+# ---------------------------------------------------------------- flows
+
+client -> api.http.products: "vitrine" {class: sync}
+client -> api.http.checkout: "compra" {class: sync}
+client -> api.http.status: "polling" {class: sync}
+operator -> api.http.devtools: "runbook" {class: sync}
+
+# Storefront
+api.usecases.list -> cache: "get / set" {class: sync}
+api.usecases.list -> erp: "listProducts\ntimeout 1500 ms" {class: erpcall}
+api.repos.stock -> db.stock: "1 consulta por página (IN)" {class: sync}
+
+# Checkout
+api.usecases.place -> erp: "getProductsByIds (preço)\ntimeout, fora\nda transação" {class: erpcall}
+api.repos.orders -> db.stock: "reserva atômica: UPDATE ...\nWHERE available >= n" {
+  class: tx
+}
+api.repos.orders -> db.orders: "insert do pedido\n(chave repetida devolve\no mesmo pedido)" {class: tx}
+api.repos.orders -> db.outbox: "evento order.placed" {class: tx}
+
+# Async invoicing
+worker.relay -> db.outbox: "lê pendentes e\nmarca published_at" {class: async}
+worker.relay -> queue.main: "publish com timeout" {class: async}
+queue.main -> worker.delivery: "delivery" {class: async}
+worker.delivery -> queue.retry: "handler falhou,\nattempts sobrando" {class: async}
+worker.delivery -> db.dlq: "attempts esgotados ou\nNonRetryableMessageError" {class: async}
+worker.consumer -> erp: "createInvoice\ntimeout 3000 ms, sem retry" {class: erpcall}
+worker.consumer -> db.orders: "INVOICED\nFAILED (devolve estoque)\nRECONCILING\n(timeout não é falha)" {class: tx}
+
+# Reconciliation
+worker.reconcile -> db.orders: "RECONCILING e\nPENDING com claim\nSKIP LOCKED + lease" {class: tx}
+worker.reconcile -> erp: "findInvoiceByOrderId\ne só então createInvoice" {class: erpcall}
+
+# Operations
+api.repos.deadletters -> db.dlq: {class: sync}
+api.usecases.ops -> queue.main: "reprocessa a DLQ\n(republica)" {class: async}
+
+# ERP and telemetry
+api -> observability: "métricas · traces · logs" {class: telemetry}
+worker -> observability: "mesmo trace\ndo checkout" {class: telemetry}
+
+legend: "Legenda" {
+  near: bottom-center
+  class: infra
+  grid-columns: 5
+  grid-gap: 24
+
+  l1: "chamada síncrona" {class: note}
+  l2: "transação no banco" {class: note}
+  l3: "assíncrono (outbox, fila)" {class: note}
+  l4: "chamada ao ERP (com timeout)" {class: note}
+  l5: "telemetria" {class: note}
+  l1.style.font-color: "#2F6FDE"
+  l2.style.font-color: "#7B4BC4"
+  l3.style.font-color: "#D9822B"
+  l4.style.font-color: "#C0392B"
+  l5.style.font-color: "#8A94A6"
+}
