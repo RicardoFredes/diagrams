@@ -8,19 +8,44 @@ vars: {
 
 grid-rows: 3
 grid-columns: 3
-horizontal-gap: 240
+horizontal-gap: 210
 vertical-gap: 120
 
 classes: {
+  # A card holds a borderless one-column grid with an icon and a caption. Padding around them is the
+  # card's `grid-gap` plus the stack's `vertical-gap`, which is also the distance between icon and caption.
   card: {
-    width: 300
-    height: 170
-    icon.near: top-center
-    label.near: bottom-center
+    label: ""
+    grid-columns: 1
+    grid-gap: 20
     style: {
-      font-size: 24
       border-radius: 18
       stroke-width: 2
+    }
+  }
+  stack: {
+    label: ""
+    grid-columns: 1
+    vertical-gap: 4
+    horizontal-gap: 0
+    style: {
+      fill: transparent
+      stroke: transparent
+    }
+  }
+  logo: {
+    label: ""
+    shape: image
+    width: 64
+    height: 64
+  }
+  caption: {
+    width: 300
+    height: 60
+    style: {
+      font-size: 24
+      fill: transparent
+      stroke: transparent
     }
   }
   blue: {
@@ -70,42 +95,91 @@ classes: {
   }
 }
 
-client: "Cliente\nnavega e compra" {
+client: {
   class: [card; blue]
-  icon: ../assets/icons/user.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/user.svg
+    }
+    caption: "Cliente\nnavega e compra" {class: caption}
+  }
 }
 
-db: "PostgreSQL\nestoque e pedidos" {
+db: {
   class: [card; green]
-  icon: ../assets/icons/postgresql.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/postgresql.svg
+    }
+    caption: "PostgreSQL\nestoque e pedidos" {class: caption}
+  }
 }
 
-queue: "RabbitMQ\nfila de faturamento" {
+queue: {
   class: [card; amber]
-  icon: ../assets/icons/rabbitmq.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/rabbitmq.svg
+    }
+    caption: "RabbitMQ\nfila de faturamento" {class: caption}
+  }
 }
 
-api: "API\nvitrine, checkout e status" {
+api: {
   class: [card; blue]
-  icon: ../assets/icons/nodejs.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/nodejs.svg
+    }
+    caption: "API\nvitrine, checkout e status" {class: caption}
+  }
 }
 
 gap1: "" {style.opacity: 0}
 gap2: "" {style.opacity: 0}
 
-cache: "Redis\nvitrine sempre rápida" {
+cache: {
   class: [card; green]
-  icon: ../assets/icons/redis.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/redis.svg
+    }
+    caption: "Redis\nvitrine sempre rápida" {class: caption}
+  }
 }
 
-erp: "ERP legado\ndono do preço e da nota" {
+erp: {
   class: [card; red]
-  icon: ../assets/icons/mysql.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/mysql.svg
+    }
+    caption: "ERP legado\ndono do preço e da nota" {class: caption}
+  }
 }
 
-worker: "Worker\nfatura sem travar a compra" {
+worker: {
   class: [card; amber]
-  icon: ../assets/icons/gear.svg
+  stack: {
+    class: stack
+    logo: {
+      class: logo
+      icon: ../assets/icons/gear.svg
+    }
+    caption: "Worker\nfatura sem travar a compra" {class: caption}
+  }
 }
 
 # Numbers follow one purchase end to end; the storefront read (API -> cache) is a separate request, so it has none.
