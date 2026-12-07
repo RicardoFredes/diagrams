@@ -8,15 +8,30 @@ vars: {
 
 grid-rows: 3
 grid-columns: 3
-horizontal-gap: 210
-vertical-gap: 120
+horizontal-gap: 170
+vertical-gap: 90
 
 classes: {
-  # Each component keeps its own shape; the size is fixed so the grid stays regular.
-  card: {
-    width: 340
-    height: 210
-    icon.near: center-center
+  # Every grid cell is an invisible 3x3 grid of the same total size, with the shape in the middle and
+  # spacers around it. The outer grid then has nothing to stretch, so each shape keeps its proportions,
+  # stays centered in its cell, and has a size that follows its weight in the architecture.
+  # D2 adds 60 px to the height of a shape that holds an icon and a label; the spacers account for it.
+  cell: {
+    label: ""
+    grid-rows: 3
+    grid-columns: 3
+    grid-gap: 0
+    style: {
+      fill: transparent
+      stroke: transparent
+    }
+  }
+  pad: {
+    label: ""
+    style.opacity: 0
+  }
+  node: {
+    icon.near: top-center
     label.near: bottom-center
     style: {
       font-size: 24
@@ -70,61 +85,381 @@ classes: {
   }
 }
 
-client: "Cliente\nnavega e compra" {
-  class: [card; blue]
-  shape: person
-  width: 150
-  height: 150
+client: {
+  class: cell
+  p1: {
+    class: pad
+    width: 55
+    height: 57
+  }
+  p2: {
+    class: pad
+    width: 230
+    height: 57
+  }
+  p3: {
+    class: pad
+    width: 55
+    height: 57
+  }
+  p4: {
+    class: pad
+    width: 55
+    height: 150
+  }
+  n: "Cliente\nnavega e compra" {
+    class: [node; blue]
+    width: 230
+    height: 90
+    icon: ../assets/icons/user.svg
+    style.border-radius: 18
+  }
+  p5: {
+    class: pad
+    width: 55
+    height: 150
+  }
+  p6: {
+    class: pad
+    width: 55
+    height: 57
+  }
+  p7: {
+    class: pad
+    width: 230
+    height: 57
+  }
+  p8: {
+    class: pad
+    width: 55
+    height: 57
+  }
 }
 
-db: "PostgreSQL\nestoque e pedidos" {
-  class: [card; green]
-  shape: cylinder
-  icon.near: top-center
-  icon: ../assets/icons/postgresql.svg
+db: {
+  class: cell
+  p1: {
+    class: pad
+    width: 45
+    height: 2
+  }
+  p2: {
+    class: pad
+    width: 250
+    height: 2
+  }
+  p3: {
+    class: pad
+    width: 45
+    height: 2
+  }
+  p4: {
+    class: pad
+    width: 45
+    height: 260
+  }
+  n: "PostgreSQL\nestoque, pedidos\noutbox e DLQ" {
+    class: [node; green]
+    shape: cylinder
+    width: 250
+    height: 200
+    icon: ../assets/icons/postgresql.svg
+  }
+  p5: {
+    class: pad
+    width: 45
+    height: 260
+  }
+  p6: {
+    class: pad
+    width: 45
+    height: 2
+  }
+  p7: {
+    class: pad
+    width: 250
+    height: 2
+  }
+  p8: {
+    class: pad
+    width: 45
+    height: 2
+  }
 }
 
-queue: "RabbitMQ\nfila de faturamento" {
-  class: [card; amber]
-  shape: queue
-  icon: ../assets/icons/rabbitmq.svg
+queue: {
+  class: cell
+  p1: {
+    class: pad
+    width: 45
+    height: 57
+  }
+  p2: {
+    class: pad
+    width: 250
+    height: 57
+  }
+  p3: {
+    class: pad
+    width: 45
+    height: 57
+  }
+  p4: {
+    class: pad
+    width: 45
+    height: 150
+  }
+  n: "RabbitMQ\nfila" {
+    class: [node; amber]
+    shape: queue
+    width: 250
+    height: 90
+    icon: ../assets/icons/rabbitmq.svg
+  }
+  p5: {
+    class: pad
+    width: 45
+    height: 150
+  }
+  p6: {
+    class: pad
+    width: 45
+    height: 57
+  }
+  p7: {
+    class: pad
+    width: 250
+    height: 57
+  }
+  p8: {
+    class: pad
+    width: 45
+    height: 57
+  }
 }
 
-api: "API\nvitrine, checkout e status" {
-  class: [card; blue]
-  style.border-radius: 18
-  icon: ../assets/icons/nodejs.svg
+api: {
+  class: cell
+  p1: {
+    class: pad
+    width: 10
+    height: 34
+  }
+  p2: {
+    class: pad
+    width: 320
+    height: 34
+  }
+  p3: {
+    class: pad
+    width: 10
+    height: 34
+  }
+  p4: {
+    class: pad
+    width: 10
+    height: 196
+  }
+  n: "API\nvitrine, checkout\ne status" {
+    class: [node; blue]
+    width: 320
+    height: 136
+    icon: ../assets/icons/nodejs.svg
+    style.border-radius: 18
+  }
+  p5: {
+    class: pad
+    width: 10
+    height: 196
+  }
+  p6: {
+    class: pad
+    width: 10
+    height: 34
+  }
+  p7: {
+    class: pad
+    width: 320
+    height: 34
+  }
+  p8: {
+    class: pad
+    width: 10
+    height: 34
+  }
 }
 
-gap1: "" {style.opacity: 0}
-gap2: "" {style.opacity: 0}
-
-cache: "Redis\nvitrine sempre rápida" {
-  class: [card; green]
-  shape: stored-data
-  icon: ../assets/icons/redis.svg
+gap1: {
+  class: pad
+  width: 340
+  height: 264
 }
 
-erp: "ERP legado\ndono do preço e da nota" {
-  class: [card; red]
-  shape: cloud
-  icon.near: top-center
-  icon: ../assets/icons/mysql.svg
+gap2: {
+  class: pad
+  width: 340
+  height: 264
 }
 
-worker: "Worker\nfatura sem travar a compra" {
-  class: [card; amber]
-  shape: hexagon
-  icon.near: top-center
-  icon: ../assets/icons/gear.svg
+cache: {
+  class: cell
+  p1: {
+    class: pad
+    width: 45
+    height: 57
+  }
+  p2: {
+    class: pad
+    width: 250
+    height: 57
+  }
+  p3: {
+    class: pad
+    width: 45
+    height: 57
+  }
+  p4: {
+    class: pad
+    width: 45
+    height: 150
+  }
+  n: "Redis\ncache da vitrine" {
+    class: [node; green]
+    shape: stored-data
+    width: 250
+    height: 90
+    icon: ../assets/icons/redis.svg
+  }
+  p5: {
+    class: pad
+    width: 45
+    height: 150
+  }
+  p6: {
+    class: pad
+    width: 45
+    height: 57
+  }
+  p7: {
+    class: pad
+    width: 250
+    height: 57
+  }
+  p8: {
+    class: pad
+    width: 45
+    height: 57
+  }
+}
+
+erp: {
+  class: cell
+  p1: {
+    class: pad
+    width: 5
+    height: 12
+  }
+  p2: {
+    class: pad
+    width: 330
+    height: 12
+  }
+  p3: {
+    class: pad
+    width: 5
+    height: 12
+  }
+  p4: {
+    class: pad
+    width: 5
+    height: 240
+  }
+  n: "ERP legado\npreço e nota fiscal" {
+    class: [node; red]
+    shape: cloud
+    width: 330
+    height: 180
+    icon: ../assets/icons/mysql.svg
+  }
+  p5: {
+    class: pad
+    width: 5
+    height: 240
+  }
+  p6: {
+    class: pad
+    width: 5
+    height: 12
+  }
+  p7: {
+    class: pad
+    width: 330
+    height: 12
+  }
+  p8: {
+    class: pad
+    width: 5
+    height: 12
+  }
+}
+
+worker: {
+  class: cell
+  p1: {
+    class: pad
+    width: 5
+    height: 17
+  }
+  p2: {
+    class: pad
+    width: 330
+    height: 17
+  }
+  p3: {
+    class: pad
+    width: 5
+    height: 17
+  }
+  p4: {
+    class: pad
+    width: 5
+    height: 230
+  }
+  n: "Worker\nfaturamento e\nreconciliação" {
+    class: [node; amber]
+    shape: hexagon
+    width: 330
+    height: 170
+    icon: ../assets/icons/gear.svg
+  }
+  p5: {
+    class: pad
+    width: 5
+    height: 230
+  }
+  p6: {
+    class: pad
+    width: 5
+    height: 17
+  }
+  p7: {
+    class: pad
+    width: 330
+    height: 17
+  }
+  p8: {
+    class: pad
+    width: 5
+    height: 17
+  }
 }
 
 # Numbers follow one purchase end to end; the storefront read (API -> cache) is a separate request, so it has none.
-client -> api: "1 · compra" {class: buy}
-api -> cache: "vitrine:\ncatálogo em cache" {class: buy}
-api -> erp: "2 · confere o preço" {class: slow}
-api -> db: "3 · reserva o estoque\ne grava o pedido" {class: buy}
-db -> queue: "4 · avisa" {class: later}
-queue -> worker: "5 · entrega,\ncom retry" {class: later}
-worker -> erp: "6 · emite a nota" {class: slow}
-worker -> db: "7 · atualiza\no status" {class: later}
+client.n -> api.n: "1 · compra" {class: buy}
+api.n -> cache.n: "vitrine:\ncatálogo em cache" {class: buy}
+api.n -> erp.n: "2 · confere o preço" {class: slow}
+api.n -> db.n: "3 · reserva o estoque\ne grava o pedido" {class: buy}
+db.n -> queue.n: "4 · avisa" {class: later}
+queue.n -> worker.n: "5 · entrega,\ncom retry" {class: later}
+worker.n -> erp.n: "6 · emite a nota" {class: slow}
+worker.n -> db.n: "7 · atualiza\no status" {class: later}
