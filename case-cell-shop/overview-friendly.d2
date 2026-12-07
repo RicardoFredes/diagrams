@@ -1,0 +1,119 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+    pad: 28
+  }
+}
+
+grid-rows: 3
+grid-columns: 3
+horizontal-gap: 240
+vertical-gap: 120
+
+classes: {
+  card: {
+    width: 300
+    height: 170
+    icon.near: top-center
+    label.near: bottom-center
+    style: {
+      font-size: 24
+      border-radius: 18
+      stroke-width: 2
+      shadow: true
+    }
+  }
+  blue: {
+    style.fill: "#EAF2FF"
+    style.stroke: "#4C8DF6"
+  }
+  amber: {
+    style.fill: "#FFF4E3"
+    style.stroke: "#F0A23B"
+  }
+  green: {
+    style.fill: "#E9F8EF"
+    style.stroke: "#34A46B"
+  }
+  red: {
+    style.fill: "#FDEEEE"
+    style.stroke: "#E0655A"
+    style.stroke-dash: 4
+  }
+  buy: {
+    style: {
+      stroke: "#4C8DF6"
+      stroke-width: 4
+      font-size: 22
+      font-color: "#1F4FA8"
+      bold: true
+    }
+  }
+  later: {
+    style: {
+      stroke: "#F0A23B"
+      stroke-width: 4
+      stroke-dash: 5
+      font-size: 22
+      font-color: "#9A5B0B"
+      bold: true
+    }
+  }
+  slow: {
+    style: {
+      stroke: "#E0655A"
+      stroke-width: 4
+      font-size: 22
+      font-color: "#A8332A"
+      bold: true
+    }
+  }
+}
+
+client: "Cliente\nnavega e compra" {
+  class: [card; blue]
+  icon: ../assets/icons/user.svg
+}
+
+db: "PostgreSQL\nestoque e pedidos" {
+  class: [card; green]
+  icon: ../assets/icons/postgresql.svg
+}
+
+queue: "RabbitMQ\nfila de faturamento" {
+  class: [card; amber]
+  icon: ../assets/icons/rabbitmq.svg
+}
+
+api: "API\nvitrine, checkout e status" {
+  class: [card; blue]
+  icon: ../assets/icons/nodejs.svg
+}
+
+gap1: "" {style.opacity: 0}
+gap2: "" {style.opacity: 0}
+
+cache: "Redis\nvitrine sempre rápida" {
+  class: [card; green]
+  icon: ../assets/icons/redis.svg
+}
+
+erp: "ERP legado\ndono do preço e da nota" {
+  class: [card; red]
+  icon: ../assets/icons/mysql.svg
+}
+
+worker: "Worker\nfatura sem travar a compra" {
+  class: [card; amber]
+  icon: ../assets/icons/gear.svg
+}
+
+client -> api: "1 · compra" {class: buy}
+api -> cache: "2 · mostra a vitrine" {class: buy}
+api -> erp: "3 · confere o preço" {class: slow}
+api -> db: "4 · reserva o estoque\ne grava o pedido" {class: buy}
+db -> queue: "5 · avisa" {class: later}
+queue -> worker: "6 · entrega,\ncom retry" {class: later}
+worker -> erp: "7 · emite a nota" {class: slow}
+worker -> db: "8 · atualiza\no status" {class: later}
