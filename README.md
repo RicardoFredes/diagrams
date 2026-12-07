@@ -5,7 +5,8 @@ fonte (`.d2`) e a imagem gerada (`.svg`), que os READMEs dos projetos referencia
 
 | Projeto | Diagrama |
 |---|---|
-| [case-cell-shop](case-cell-shop/) | [Arquitetura](case-cell-shop/architecture.svg) ([fonte](case-cell-shop/architecture.d2)) |
+| [case-cell-shop](case-cell-shop/) | [Visão geral](case-cell-shop/overview.svg) ([fonte](case-cell-shop/overview.d2)), para telas pequenas |
+| | [Arquitetura detalhada](case-cell-shop/architecture.svg) ([fonte](case-cell-shop/architecture.d2)) |
 
 ## Usar
 

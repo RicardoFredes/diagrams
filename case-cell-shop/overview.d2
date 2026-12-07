@@ -1,0 +1,103 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+    pad: 24
+  }
+}
+
+direction: down
+
+classes: {
+  box: {
+    style: {
+      font-size: 26
+      border-radius: 10
+      stroke-width: 2
+    }
+  }
+  app: {
+    style: {
+      fill: "#E3EEFF"
+      stroke: "#2F6FDE"
+    }
+  }
+  job: {
+    style: {
+      fill: "#FFF1E0"
+      stroke: "#D9822B"
+    }
+  }
+  store: {
+    style: {
+      fill: "#FFF8E1"
+      stroke: "#B7860B"
+    }
+  }
+  external: {
+    style: {
+      fill: "#FDECEC"
+      stroke: "#C0392B"
+      stroke-dash: 4
+    }
+  }
+  sync: {
+    style: {
+      stroke: "#2F6FDE"
+      stroke-width: 3
+      font-size: 22
+    }
+  }
+  async: {
+    style: {
+      stroke: "#D9822B"
+      stroke-width: 3
+      stroke-dash: 4
+      font-size: 22
+    }
+  }
+  erpcall: {
+    style: {
+      stroke: "#C0392B"
+      stroke-width: 3
+      font-size: 22
+    }
+  }
+}
+
+client: "Cliente" {
+  shape: person
+  style.font-size: 26
+  style.fill: "#E8EEF9"
+  style.stroke: "#34495E"
+}
+
+api: "API\nGET /products\nPOST /checkout\nGET /orders/{id}/status" {class: [box; app]}
+
+cache: "Cache\nRedis" {
+  class: [box; store]
+  shape: stored-data
+}
+
+db: "PostgreSQL da loja\nestoque · pedidos\noutbox · DLQ" {
+  class: [box; store]
+  shape: cylinder
+}
+
+queue: "Queue\nRabbitMQ" {
+  class: [box; job]
+  shape: queue
+}
+
+worker: "Worker\nfaturamento\nreconciliação" {class: [box; job]}
+
+erp: "ERP legado\n(gargalo, só leitura)" {class: [box; external]}
+
+client -> api: {class: sync}
+api -> cache: "vitrine" {class: sync}
+api -> db: "reserva + pedido + evento\nnuma transação" {class: sync}
+api -> erp: "catálogo e preço\ncom timeout" {class: erpcall}
+db -> queue: "relay do outbox" {class: async}
+queue -> worker: "retry com backoff\ne DLQ" {class: async}
+worker -> erp: "fatura; timeout\nvira RECONCILING" {class: erpcall}
+worker -> db: "status do pedido" {class: async}
